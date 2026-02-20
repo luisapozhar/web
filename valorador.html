@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valorador inmobiliario | Estimación inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #E61F63;
+      --brand-dark: #ba154e;
+      --bg: #fff6fa;
+      --card: #ffffff;
+      --text: #1f1f24;
+      --muted: #6f6f7b;
+      --ok: #18804b;
+      --shadow: 0 14px 35px rgba(230, 31, 99, 0.16);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, #ffe5ef 0%, transparent 40%),
+        radial-gradient(circle at 85% 10%, #ffd9e8 0%, transparent 35%),
+        linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+
+    .hero {
+      background: linear-gradient(130deg, #ffffff 0%, #fff2f7 100%);
+      border: 1px solid #ffd0e1;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-dark);
+      background: #ffe4ef;
+      border: 1px solid #ffc0d8;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.6rem);
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 0 0 26px;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+
+    .search-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #ffd6e6;
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .search-wrap input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      padding: 12px 12px;
+      font-size: 15px;
+      min-width: 230px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: .2s ease;
+    }
+
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 8px 16px rgba(230, 31, 99, 0.3);
+    }
+
+    .btn-brand:hover { background: var(--brand-dark); transform: translateY(-1px); }
+
+    .hint { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(13, 12, 20, 0.56);
+      z-index: 20;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: min(900px, 100%);
+      max-height: 95vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 22px;
+      border: 1px solid #ffd5e4;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding-bottom: 10px;
+      z-index: 2;
+    }
+
+    .close { background: #ffe4ef; color: var(--brand-dark); padding: 10px 12px; }
+
+    .section-title { margin: 24px 0 8px; font-size: 1.1rem; }
+
+    .section-sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
+    .grid { display: grid; gap: 12px; }
+    .g-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .g-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+    label, .check-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #444654;
+      font-weight: 500;
+    }
+
+    input, select {
+      border: 1px solid #ffd2e2;
+      border-radius: 11px;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: .2s;
+    }
+
+    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px #ffd8e8; }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .check-item {
+      background: #fff8fb;
+      border: 1px solid #ffd8e8;
+      border-radius: 12px;
+      padding: 10px;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .check-item input { margin: 0; }
+
+    .legal {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: #444654;
+    }
+
+    .form-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-soft { background: #ffe8f1; color: var(--brand-dark); padding: 12px 14px; }
+
+    .result {
+      display: none;
+      margin-top: 28px;
+      animation: fade .4s ease;
+    }
+
+    @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0);} }
+
+    .result-main {
+      background: #fff;
+      border: 1px solid #ffd3e3;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .money {
+      font-size: clamp(1.8rem, 6vw, 2.6rem);
+      color: var(--brand-dark);
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .range, .muted { color: var(--muted); }
+
+    .cards { margin-top: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); }
+
+    .card {
+      background: #fff8fb;
+      border: 1px solid #ffd5e5;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card .k { font-size: 12px; color: var(--muted); }
+    .card .v { font-size: 18px; font-weight: 700; margin-top: 5px; }
+
+    .note {
+      margin-top: 16px;
+      border-left: 4px solid var(--brand);
+      background: #fff5f9;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #5a5c69;
+    }
+
+    .sources {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #666878;
+      line-height: 1.5;
+    }
+
+    .error { color: #b90042; font-size: 13px; min-height: 16px; margin-top: 6px; }
+
+    @media (max-width: 650px) {
+      .hero, .modal-card { padding: 18px; }
+      .page { padding-top: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="badge">Valoración online en 2 minutos</span>
+      <h1>Descubre el valor estimado de tu inmueble</h1>
+      <p class="sub">
+        Introduce tu ubicación (calle, ciudad, pueblo o código postal) y completa un breve formulario.
+        Calculamos una estimación realista usando precios medios por comunidad autónoma y ajustes por estado,
+        tipología y características del inmueble.
+      </p>
+      <div class="search-wrap">
+        <input id="locationInput" type="text" placeholder="Ej: Calle Mallorca 401, Barcelona o 28013" />
+        <button class="btn-brand" id="openFormBtn">Iniciar valoración</button>
+      </div>
+      <p class="hint">Sugerencia: cuanto más precisa sea la dirección, mejor la estimación.</p>
+      <p class="error" id="searchError"></p>
+    </section>
+
+    <section class="result" id="resultSection">
+      <div class="result-main">
+        <span class="badge">Valoración estimada</span>
+        <h2 class="money" id="finalPrice">0 €</h2>
+        <p class="range" id="priceRange"></p>
+        <p class="muted" id="priceM2"></p>
+        <p class="muted" id="resolvedLocation"></p>
+
+        <h3>Resumen rápido</h3>
+        <p id="summaryQuick"></p>
+
+        <div class="cards">
+          <article class="card"><div class="k">Valor estimado</div><div class="v" id="cardValue">0 €</div></article>
+          <article class="card"><div class="k">Rango</div><div class="v" id="cardRange">-</div></article>
+          <article class="card"><div class="k">Precio m²</div><div class="v" id="cardM2">0 €</div></article>
+          <article class="card"><div class="k">Comunidad</div><div class="v" id="cardCcaa">-</div></article>
+        </div>
+
+        <p class="note">
+          Esta estimación es automática y orientativa. Puede variar según microzona, orientación,
+          vistas, antigüedad exacta y dinámica real de oferta-demanda.
+        </p>
+
+        <p class="sources">
+          Referencias de base para precio por m²: rangos medios de portales y estadísticas públicas recientes
+          (Idealista/Fotocasa y MITMA). Actualiza periódicamente estos valores con tu equipo para máxima precisión.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="propertyModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2>Información del inmueble</h2>
+        <button class="close" id="closeModal">Cerrar</button>
+      </div>
+
+      <form id="valuationForm">
+        <h3 class="section-title">Información básica</h3>
+        <p class="section-sub">Cuéntanos sobre tu propiedad</p>
+        <div class="grid g-2">
+          <label>Tipo de propiedad *
+            <select name="propertyType" required>
+              <option value="">Selecciona...</option>
+              <option>Piso</option>
+              <option>Casa / Chalet</option>
+              <option>Ático</option>
+              <option>Dúplex</option>
+            </select>
+          </label>
+          <label>Superficie útil (m²) *
+            <input type="number" name="area" placeholder="Ej: 95" min="15" max="1500" required>
+          </label>
+          <label>Habitaciones *
+            <input type="number" name="rooms" placeholder="Ej: 3" min="0" max="20" required>
+          </label>
+          <label>Baños *
+            <input type="number" name="baths" placeholder="Ej: 2" min="1" max="12" required>
+          </label>
+          <label>Planta
+            <input type="text" name="floor" placeholder="Ej: 2, Bajo, Ático" />
+          </label>
+        </div>
+
+        <h3 class="section-title">Estado de conservación</h3>
+        <p class="section-sub">Información sobre el inmueble</p>
+        <div class="grid g-2">
+          <label>Estado general *
+            <select name="condition" required>
+              <option value="">Selecciona...</option>
+              <option>A reformar</option>
+              <option>Buen estado</option>
+              <option>Excelente</option>
+              <option>Obra nueva</option>
+            </select>
+          </label>
+        </div>
+
+        <h3 class="section-title">Extras</h3>
+        <div class="checks">
+          <label class="check-item"><input type="checkbox" name="extras" value="Ascensor">Ascensor</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Terraza / Balcón">Terraza / Balcón</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Garaje">Garaje</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Trastero">Trastero</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Piscina">Piscina</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Jardín">Jardín</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Aire acondicionado">Aire acondicionado</label>
+          <label class="check-item"><input type="checkbox" name="extras" value="Calefacción">Calefacción</label>
+        </div>
+
+        <h3 class="section-title">Contacto</h3>
+        <p class="section-sub">¿Dónde enviamos tu valoración?</p>
+        <div class="grid g-2">
+          <label>Email *
+            <input type="email" name="email" placeholder="tu@email.com" required>
+          </label>
+          <label>Teléfono *
+            <input type="tel" name="phone" placeholder="Ej: 612345678" pattern="[0-9]{9}" required>
+          </label>
+        </div>
+
+        <label class="legal">
+          <input type="checkbox" name="privacy" required>
+          He leído y acepto la Política de Privacidad y Aviso Legal *
+        </label>
+
+        <p class="error" id="formError"></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn-soft" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn-brand">Calcular valoración</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ccaaPrices = {
+      'Andalucía': 1800,
+      'Aragón': 1650,
+      'Asturias': 1550,
+      'Illes Balears': 3800,
+      'Canarias': 2400,
+      'Cantabria': 1850,
+      'Castilla-La Mancha': 1200,
+      'Castilla y León': 1400,
+      'Cataluña': 2800,
+      'Comunitat Valenciana': 1900,
+      'Extremadura': 950,
+      'Galicia': 1450,
+      'Comunidad de Madrid': 3600,
+      'Región de Murcia': 1400,
+      'Comunidad Foral de Navarra': 1950,
+      'País Vasco': 3200,
+      'La Rioja': 1550,
+      'Ceuta': 1700,
+      'Melilla': 1650
+    };
+
+    const cityToCcaa = {
+      'barcelona': 'Cataluña',
+      'girona': 'Cataluña',
+      'lleida': 'Cataluña',
+      'tarragona': 'Cataluña',
+      'madrid': 'Comunidad de Madrid',
+      'valencia': 'Comunitat Valenciana',
+      'alicante': 'Comunitat Valenciana',
+      'castellon': 'Comunitat Valenciana',
+      'sevilla': 'Andalucía',
+      'malaga': 'Andalucía',
+      'granada': 'Andalucía',
+      'zaragoza': 'Aragón',
+      'bilbao': 'País Vasco',
+      'san sebastian': 'País Vasco',
+      'vitoria': 'País Vasco',
+      'a coruna': 'Galicia',
+      'vigo': 'Galicia',
+      'santiago': 'Galicia',
+      'oviedo': 'Asturias',
+      'gijon': 'Asturias',
+      'palma': 'Illes Balears',
+      'santander': 'Cantabria',
+      'valladolid': 'Castilla y León',
+      'toledo': 'Castilla-La Mancha',
+      'murcia': 'Región de Murcia',
+      'pamplona': 'Comunidad Foral de Navarra',
+      'logrono': 'La Rioja',
+      'badajoz': 'Extremadura',
+      'caceres': 'Extremadura',
+      'las palmas': 'Canarias',
+      'santa cruz de tenerife': 'Canarias',
+      'ceuta': 'Ceuta',
+      'melilla': 'Melilla'
+    };
+
+    const postalPrefixToCcaa = {
+      '01': 'País Vasco', '02': 'Castilla-La Mancha', '03': 'Comunitat Valenciana', '04': 'Andalucía',
+      '05': 'Castilla y León', '06': 'Extremadura', '07': 'Illes Balears', '08': 'Cataluña',
+      '09': 'Castilla y León', '10': 'Extremadura', '11': 'Andalucía', '12': 'Comunitat Valenciana',
+      '13': 'Castilla-La Mancha', '14': 'Andalucía', '15': 'Galicia', '16': 'Castilla-La Mancha',
+      '17': 'Cataluña', '18': 'Andalucía', '19': 'Castilla-La Mancha', '20': 'País Vasco',
+      '21': 'Andalucía', '22': 'Aragón', '23': 'Andalucía', '24': 'Castilla y León',
+      '25': 'Cataluña', '26': 'La Rioja', '27': 'Galicia', '28': 'Comunidad de Madrid',
+      '29': 'Andalucía', '30': 'Región de Murcia', '31': 'Comunidad Foral de Navarra', '32': 'Galicia',
+      '33': 'Asturias', '34': 'Castilla y León', '35': 'Canarias', '36': 'Galicia',
+      '37': 'Castilla y León', '38': 'Canarias', '39': 'Cantabria', '40': 'Castilla y León',
+      '41': 'Andalucía', '42': 'Castilla y León', '43': 'Cataluña', '44': 'Aragón',
+      '45': 'Castilla-La Mancha', '46': 'Comunitat Valenciana', '47': 'Castilla y León', '48': 'País Vasco',
+      '49': 'Castilla y León', '50': 'Aragón', '51': 'Ceuta', '52': 'Melilla'
+    };
+
+    const adjustments = {
+      propertyType: {
+        'Piso': 1,
+        'Casa / Chalet': 1.12,
+        'Ático': 1.18,
+        'Dúplex': 1.08
+      },
+      condition: {
+        'A reformar': 0.8,
+        'Buen estado': 1,
+        'Excelente': 1.12,
+        'Obra nueva': 1.2
+      },
+      extras: {
+        'Ascensor': 0.03,
+        'Terraza / Balcón': 0.04,
+        'Garaje': 0.06,
+        'Trastero': 0.02,
+        'Piscina': 0.05,
+        'Jardín': 0.05,
+        'Aire acondicionado': 0.02,
+        'Calefacción': 0.02
+      }
+    };
+
+    const modal = document.getElementById('propertyModal');
+    const openBtn = document.getElementById('openFormBtn');
+    const closeBtn = document.getElementById('closeModal');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const locationInput = document.getElementById('locationInput');
+    const searchError = document.getElementById('searchError');
+    const form = document.getElementById('valuationForm');
+    const formError = document.getElementById('formError');
+    const resultSection = document.getElementById('resultSection');
+
+    let currentLocation = '';
+
+    function normalize(txt) {
+      return txt
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function detectCcaa(location) {
+      const clean = normalize(location);
+      const postal = clean.match(/\b\d{5}\b/);
+
+      if (postal) {
+        const prefix = postal[0].slice(0, 2);
+        if (postalPrefixToCcaa[prefix]) return postalPrefixToCcaa[prefix];
+      }
+
+      for (const city in cityToCcaa) {
+        if (clean.includes(city)) return cityToCcaa[city];
+      }
+
+      return 'Cataluña';
+    }
+
+    function euro(value) {
+      return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
+    }
+
+    function calculateEstimate(data) {
+      const ccaa = detectCcaa(currentLocation);
+      const baseM2 = ccaaPrices[ccaa] || 2000;
+      const area = Number(data.get('area'));
+      const rooms = Number(data.get('rooms'));
+      const baths = Number(data.get('baths'));
+
+      let multiplier = 1;
+      multiplier *= adjustments.propertyType[data.get('propertyType')] || 1;
+      multiplier *= adjustments.condition[data.get('condition')] || 1;
+
+      const extras = data.getAll('extras');
+      const extraBoost = extras.reduce((acc, extra) => acc + (adjustments.extras[extra] || 0), 0);
+      multiplier *= (1 + Math.min(extraBoost, 0.22));
+
+      if (rooms >= 4) multiplier *= 1.03;
+      if (baths >= 2) multiplier *= 1.02;
+      if (area > 180) multiplier *= 0.95;
+      if (area < 45) multiplier *= 0.92;
+
+      const finalM2 = Math.round(baseM2 * multiplier);
+      const value = Math.round(finalM2 * area);
+      const min = Math.round(value * 0.88);
+      const max = Math.round(value * 1.12);
+
+      return { ccaa, baseM2, finalM2, value, min, max, extras };
+    }
+
+    function openModal() {
+      currentLocation = locationInput.value.trim();
+      if (!currentLocation) {
+        searchError.textContent = 'Introduce una ubicación válida para continuar.';
+        return;
+      }
+      searchError.textContent = '';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      formError.textContent = '';
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formError.textContent = '';
+
+      const data = new FormData(form);
+      if (!data.get('privacy')) {
+        formError.textContent = 'Debes aceptar la política de privacidad.';
+        return;
+      }
+
+      const estimate = calculateEstimate(data);
+      const propertyType = data.get('propertyType');
+      const area = data.get('area');
+      const rooms = data.get('rooms');
+      const baths = data.get('baths');
+      const condition = data.get('condition');
+      const floor = data.get('floor') || 'No especificada';
+
+      document.getElementById('finalPrice').textContent = euro(estimate.value);
+      document.getElementById('priceRange').textContent = `Rango estimado: ${euro(estimate.min)} - ${euro(estimate.max)}`;
+      document.getElementById('priceM2').textContent = `Precio medio calculado: ${euro(estimate.finalM2)} / m²`;
+      document.getElementById('resolvedLocation').textContent = `Ubicación introducida: ${currentLocation} · Comunidad detectada: ${estimate.ccaa}`;
+      document.getElementById('summaryQuick').textContent = `Tipo: ${propertyType} · Superficie: ${area} m² · Hab: ${rooms} · Baños: ${baths} · Estado: ${condition} · Planta: ${floor}${estimate.extras.length ? ` · Extras: ${estimate.extras.join(', ')}` : ''}`;
+
+      document.getElementById('cardValue').textContent = euro(estimate.value);
+      document.getElementById('cardRange').textContent = `${euro(estimate.min)} - ${euro(estimate.max)}`;
+      document.getElementById('cardM2').textContent = euro(estimate.finalM2);
+      document.getElementById('cardCcaa').textContent = estimate.ccaa;
+
+      closeModal();
+      resultSection.style.display = 'block';
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  </script>
+</body>
+</html>
